@@ -2,7 +2,7 @@ import {
   DndContext,
   DragOverlay,
   type DragEndEvent,
-  type DragStartEvent,
+  // type DragStartEvent,
   PointerSensor,
   useSensor,
   useSensors,
@@ -15,6 +15,8 @@ import TaskCard from "../features/board/components/TaskCard";
 import TaskDetailsDrawer from "../features/board/components/TaskDetailsDrawer";
 import { useCreateTask } from "../features/board/hooks/useCreateTask";
 import { AddTaskModal } from "../features/board/components/AddTaskModel";
+// import { useQueryClient } from "@tanstack/react-query";
+import { useUpdateTask } from "../features/board/hooks/useUpdateTask";
 
 const columns = [
   { status: "backlog" as const, title: "Backlog", color: "bg-slate-400" },
@@ -31,7 +33,10 @@ export default function BoardPage() {
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const createTask = useCreateTask();
+  const updateTask = useUpdateTask();
   const addTask = useBoardStore((state) => state.addTask);
+
+  // const queryClient = useQueryClient();
 
   // Better sensor handling for drag and drop
   const sensors = useSensors(
@@ -59,44 +64,59 @@ export default function BoardPage() {
     );
   }
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over) return;
+ function handleDragEnd(event: DragEndEvent) {
+  const { active, over } = event;
 
-    const taskId = Number(active.id);
-    const sourceStatus = columns.find((column) =>
-      boardColumns[column.status].includes(taskId),
+  if (!over) {
+    setActiveTaskId(null);
+    return;
+  }
+
+  const taskId = Number(active.id);
+
+  const sourceStatus = columns.find((column) =>
+    boardColumns[column.status].includes(taskId),
+  )?.status;
+
+  if (!sourceStatus) {
+    setActiveTaskId(null);
+    return;
+  }
+
+  const targetStatus =
+    columns.find((column) => column.status === over.id)?.status ??
+    columns.find((column) =>
+      boardColumns[column.status].includes(Number(over.id)),
     )?.status;
 
-    if (!sourceStatus) return;
+  if (!targetStatus) {
+    setActiveTaskId(null);
+    return;
+  }
 
-    const targetStatus =
-      columns.find((column) => column.status === over.id)?.status ??
-      columns.find((column) =>
-        boardColumns[column.status].includes(Number(over.id)),
-      )?.status;
+  const targetTasks = boardColumns[targetStatus];
 
-    if (!targetStatus) return;
+  const targetIndex = targetTasks.indexOf(Number(over.id));
 
-    const targetTasks = boardColumns[targetStatus];
-    const targetIndex = targetTasks.indexOf(Number(over.id));
+  moveTask(
+    taskId,
+    sourceStatus,
+    targetStatus,
+    targetIndex === -1 ? targetTasks.length : targetIndex,
+  );
 
-    moveTask(
+  // Update the task's actual status
+  if (sourceStatus !== targetStatus) {
+    updateTask.mutate({
       taskId,
-      sourceStatus,
-      targetStatus,
-      targetIndex === -1 ? targetTasks.length : targetIndex,
-    );
-    setActiveTaskId(null);
+      updates: {
+        status: targetStatus,
+      },
+    });
   }
 
-  function handleDragStart(event: DragStartEvent) {
-    setActiveTaskId(Number(event.active.id));
-  }
-
-  function handleDragCancel() {
-    setActiveTaskId(null);
-  }
+  setActiveTaskId(null);
+}
 
   return (
     <div className="flex flex-col gap-8 p-4 md:p-8">
@@ -121,9 +141,9 @@ export default function BoardPage() {
       {/* Kanban Board Area */}
       <DndContext
         sensors={sensors}
-        onDragStart={handleDragStart}
+        // onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        onDragCancel={handleDragCancel}
+        // onDragCancel={handleDragCancel}
       >
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
           {columns.map((column) => {
