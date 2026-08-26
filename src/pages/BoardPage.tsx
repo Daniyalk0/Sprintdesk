@@ -47,13 +47,7 @@ export default function BoardPage() {
  const sensors = useSensors(
   useSensor(PointerSensor, {
     activationConstraint: {
-      distance: 8,
-    },
-  }),
-  useSensor(TouchSensor, {
-    activationConstraint: {
-      delay: 250,
-      tolerance: 5,
+      distance: 2,
     },
   }),
 );
@@ -131,6 +125,9 @@ export default function BoardPage() {
 
   function handleDragStart(event: any) {
     setActiveTaskId(Number(event.active.id));
+    if ("vibrate" in navigator) {
+    navigator.vibrate(30);
+  }
   }
 
   function handleDragCancel() {

@@ -1,4 +1,7 @@
-import type { DraggableAttributes, DraggableSyntheticListeners } from "@dnd-kit/core";
+import type {
+  DraggableAttributes,
+  DraggableSyntheticListeners,
+} from "@dnd-kit/core";
 import type { TaskPriority } from "../../../types";
 import type { BoardTask } from "../types";
 import { LuGripVertical } from "react-icons/lu";
@@ -11,7 +14,6 @@ type TaskCardProps = {
   isDragging?: boolean;
 };
 
-
 export default function TaskCard({
   task,
   onClick,
@@ -20,11 +22,11 @@ export default function TaskCard({
   isDragging = false,
 }: TaskCardProps) {
   // Priority-based styling mapping
-const priorityStyles: Record<TaskPriority, string> = {
-  low: "bg-emerald-50 text-emerald-700 border-emerald-100",
-  medium: "bg-amber-50 text-amber-700 border-amber-100",
-  high: "bg-rose-50 text-rose-700 border-rose-100",
-};
+  const priorityStyles: Record<TaskPriority, string> = {
+    low: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    medium: "bg-amber-50 text-amber-700 border-amber-100",
+    high: "bg-rose-50 text-rose-700 border-rose-100",
+  };
 
   return (
     <article
@@ -45,15 +47,17 @@ const priorityStyles: Record<TaskPriority, string> = {
         <span className="truncate text-[10px] font-bold text-slate-300 group-hover:text-slate-400">
           #{task.id.toString().slice(-4)}
         </span>
-       <button
-  type="button"
-  {...dragListeners}
-  {...dragAttributes}
-  className="flex h-7 w-7 cursor-grab items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-500 active:cursor-grabbing"
-  aria-label={`Drag ${task.title}`}
->
-  <LuGripVertical size={18} />
-</button>
+        <button
+          type="button"
+          {...dragListeners}
+          {...dragAttributes}
+          
+          className="flex h-7 w-7 touch-none cursor-grab items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-500 active:cursor-grabbing"
+          aria-label={`Drag ${task.title}`}
+        >
+          <LuGripVertical size={18} />
+        </button>
+        
       </div>
 
       {/* Middle Row: Title - Flex grow ensures footer stays at bottom */}

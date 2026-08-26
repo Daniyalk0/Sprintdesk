@@ -26,7 +26,7 @@ export default function KanbanTask({
 
   const style = {
     transform: CSS.Translate.toString(transform),
-    transition,
+      transition: isDragging ? undefined : transition,
     opacity: isDragging ? 0.3 : 1,
     zIndex: isDragging ? 50 : "auto",
   };

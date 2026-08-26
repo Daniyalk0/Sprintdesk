@@ -80,101 +80,104 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Recent Tasks List */}
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
-          <div className="border-b border-slate-100 p-6">
-            <h2 className="text-lg font-bold text-slate-900">Recent Activity</h2>
-            <p className="text-sm text-slate-500">The latest task updates across the board.</p>
-          </div>
+     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-8">
+  {/* Recent Tasks List */}
+  <div className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+    <div className="border-b border-slate-100 p-4 sm:p-6">
+      <h2 className="text-base font-bold text-slate-900 sm:text-lg">Recent Activity</h2>
+      <p className="text-xs text-slate-500 sm:text-sm">The latest task updates across the board.</p>
+    </div>
 
-          <div className="divide-y divide-slate-100 overflow-hidden">
-            {recentTasks.map((task) => {
-              const columnInfo = columns.find(c => c.status === task.status);
-              return (
-                <div
-                  key={task.id}
-                  className="group flex items-center justify-between p-4 transition-colors hover:bg-slate-50"
-                >
-                  <div className="min-w-0 flex-1 pr-4">
-                    <p className="truncate text-sm font-semibold text-slate-800">
-                      {task.title}
-                    </p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Assignee:
-                      </span>
-                      <span className="text-xs font-medium text-slate-600">
-                        {task.assignee.name}
-                      </span>
-                    </div>
-                  </div>
+    <div className="divide-y divide-slate-100">
+      {recentTasks.map((task) => {
+        const columnInfo = columns.find(c => c.status === task.status);
+        return (
+          <div
+            key={task.id}
+            className="group flex flex-col gap-3 p-4 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-slate-800">
+                {task.title}
+              </p>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  Assignee:
+                </span>
+                <span className="text-xs font-medium text-slate-600">
+                  {task.assignee.name}
+                </span>
+              </div>
+            </div>
 
-                  <div className="shrink-0">
-                    <span className={`inline-flex rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-tight ${columnInfo?.color}`}>
-                      {task.status.replace("-", " ")}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          
-          <div className="mt-auto border-t border-slate-100 p-4">
-            <button className="text-xs font-bold uppercase tracking-widest text-indigo-600 hover:text-indigo-700">
-              View Full Board →
-            </button>
-          </div>
-        </div>
-
-        {/* Sprint Progress Circle */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <h2 className="w-full text-center text-lg font-bold text-slate-900">Sprint Progress</h2>
-          <p className="mb-8 text-sm text-slate-500">Velocity towards Done</p>
-
-          <div className="relative flex h-48 w-48 items-center justify-center">
-            {/* Background Circle */}
-            <svg className="absolute h-full w-full -rotate-90 transform">
-              <circle
-                cx="96"
-                cy="96"
-                r="88"
-                stroke="currentColor"
-                strokeWidth="12"
-                fill="transparent"
-                className="text-slate-100"
-              />
-              <circle
-                cx="96"
-                cy="96"
-                r="88"
-                stroke="currentColor"
-                strokeWidth="12"
-                fill="transparent"
-                strokeDasharray={552.92}
-                strokeDashoffset={552.92 - (552.92 * completedPercentage) / 100}
-                strokeLinecap="round"
-                className="text-indigo-600 transition-all duration-1000 ease-out"
-              />
-            </svg>
-            <div className="text-center">
-              <span className="text-5xl font-black text-slate-900">{completedPercentage}%</span>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Complete</p>
+            {/* Status Badge - Fixed width on desktop, auto on mobile */}
+            <div className="flex shrink-0 items-center sm:block">
+              <span className={`inline-flex rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-tight ${columnInfo?.color}`}>
+                {task.status.replace("-", " ")}
+              </span>
             </div>
           </div>
+        );
+      })}
+    </div>
+    
+    <div className="mt-auto border-t border-slate-100 p-4">
+      <button className="w-full text-center text-xs font-bold uppercase tracking-widest text-indigo-600 hover:text-indigo-700 sm:w-auto sm:text-left">
+        View Full Board →
+      </button>
+    </div>
+  </div>
 
-          <div className="mt-8 grid w-full grid-cols-2 gap-4 border-t border-slate-100 pt-8">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-slate-900">{counts.done}</p>
-              <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Completed</p>
-            </div>
-            <div className="text-center border-l border-slate-100">
-              <p className="text-2xl font-bold text-slate-900">{tasks.length - counts.done}</p>
-              <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Remaining</p>
-            </div>
-          </div>
-        </div>
+  {/* Sprint Progress Circle */}
+  <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="text-center">
+      <h2 className="text-base font-bold text-slate-900 sm:text-lg">Sprint Progress</h2>
+      <p className="mb-6 text-xs text-slate-500 sm:mb-8 sm:text-sm">Velocity towards Done</p>
+    </div>
+
+    {/* SVG Container - Responsive sizing */}
+    <div className="relative flex h-40 w-40 items-center justify-center sm:h-48 sm:w-48">
+      <svg className="absolute h-full w-full -rotate-90 transform" viewBox="0 0 192 192">
+        <circle
+          cx="96"
+          cy="96"
+          r="88"
+          stroke="currentColor"
+          strokeWidth="12"
+          fill="transparent"
+          className="text-slate-100"
+        />
+        <circle
+          cx="96"
+          cy="96"
+          r="88"
+          stroke="currentColor"
+          strokeWidth="12"
+          fill="transparent"
+          strokeDasharray={552.92}
+          strokeDashoffset={552.92 - (552.92 * completedPercentage) / 100}
+          strokeLinecap="round"
+          className="text-indigo-600 transition-all duration-1000 ease-out"
+        />
+      </svg>
+      <div className="text-center">
+        <span className="text-3xl font-black text-slate-900 sm:text-5xl">{completedPercentage}%</span>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Complete</p>
       </div>
+    </div>
+
+    <div className="mt-8 grid w-full grid-cols-2 gap-4 border-t border-slate-100 pt-8">
+      <div className="text-center">
+        <p className="text-xl font-bold text-slate-900 sm:text-2xl">{counts.done}</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Completed</p>
+      </div>
+      <div className="border-l border-slate-100 text-center">
+        <p className="text-xl font-bold text-slate-900 sm:text-2xl">{tasks.length - counts.done}</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Remaining</p>
+      </div>
+    </div>
+  </div>
+</div>
     </div>
   );
 }
