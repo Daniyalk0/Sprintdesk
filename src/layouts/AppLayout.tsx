@@ -37,7 +37,7 @@ export default function AppLayout() {
       <aside className="hidden w-64 flex-col bg-slate-900 md:flex">
         <div className="flex h-20 items-center px-8">
           <span className="text-xl font-black tracking-tighter text-white">
-            SPRINT<span className="text-indigo-500">DESK</span>
+            SPRINT<span className="text-indigo-500">FLOW</span>
           </span>
         </div>
 
@@ -130,7 +130,7 @@ export default function AppLayout() {
 
         {/* Sub-footer / Status bar */}
         <footer className="flex h-10 w-full items-center justify-between border-t border-slate-200 bg-white px-8 text-[9px] font-bold uppercase tracking-widest text-slate-400">
-          <span>SprintDesk v1.0.4</span>
+          <span>SprintFlow v1.0.4</span>
           <div className="flex gap-4">
             <span className="flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> System Online

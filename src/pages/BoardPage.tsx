@@ -6,6 +6,7 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  TouchSensor,
 } from "@dnd-kit/core";
 import { useBoardStore } from "../features/board/stores/boardStore";
 import KanbanColumn from "../features/board/components/KanbanColumn";
@@ -20,7 +21,11 @@ import { useUpdateTask } from "../features/board/hooks/useUpdateTask";
 
 const columns = [
   { status: "backlog" as const, title: "Backlog", color: "bg-slate-400" },
-  { status: "in-progress" as const, title: "In Progress", color: "bg-indigo-500" },
+  {
+    status: "in-progress" as const,
+    title: "In Progress",
+    color: "bg-indigo-500",
+  },
   { status: "review" as const, title: "Review", color: "bg-amber-500" },
   { status: "done" as const, title: "Done", color: "bg-emerald-500" },
 ];
@@ -39,13 +44,19 @@ export default function BoardPage() {
   // const queryClient = useQueryClient();
 
   // Better sensor handling for drag and drop
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8, // Avoid accidental drags when clicking
-      },
-    })
-  );
+ const sensors = useSensors(
+  useSensor(PointerSensor, {
+    activationConstraint: {
+      distance: 8,
+    },
+  }),
+  useSensor(TouchSensor, {
+    activationConstraint: {
+      delay: 250,
+      tolerance: 5,
+    },
+  }),
+);
 
   if (isLoading) {
     return (
@@ -64,71 +75,81 @@ export default function BoardPage() {
     );
   }
 
- function handleDragEnd(event: DragEndEvent) {
-  const { active, over } = event;
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
 
-  if (!over) {
-    setActiveTaskId(null);
-    return;
-  }
+    if (!over) {
+      setActiveTaskId(null);
+      return;
+    }
 
-  const taskId = Number(active.id);
+    const taskId = Number(active.id);
 
-  const sourceStatus = columns.find((column) =>
-    boardColumns[column.status].includes(taskId),
-  )?.status;
-
-  if (!sourceStatus) {
-    setActiveTaskId(null);
-    return;
-  }
-
-  const targetStatus =
-    columns.find((column) => column.status === over.id)?.status ??
-    columns.find((column) =>
-      boardColumns[column.status].includes(Number(over.id)),
+    const sourceStatus = columns.find((column) =>
+      boardColumns[column.status].includes(taskId),
     )?.status;
 
-  if (!targetStatus) {
-    setActiveTaskId(null);
-    return;
-  }
+    if (!sourceStatus) {
+      setActiveTaskId(null);
+      return;
+    }
 
-  const targetTasks = boardColumns[targetStatus];
+    const targetStatus =
+      columns.find((column) => column.status === over.id)?.status ??
+      columns.find((column) =>
+        boardColumns[column.status].includes(Number(over.id)),
+      )?.status;
 
-  const targetIndex = targetTasks.indexOf(Number(over.id));
+    if (!targetStatus) {
+      setActiveTaskId(null);
+      return;
+    }
 
-  moveTask(
-    taskId,
-    sourceStatus,
-    targetStatus,
-    targetIndex === -1 ? targetTasks.length : targetIndex,
-  );
+    const targetTasks = boardColumns[targetStatus];
 
-  // Update the task's actual status
-  if (sourceStatus !== targetStatus) {
-    updateTask.mutate({
+    const targetIndex = targetTasks.indexOf(Number(over.id));
+
+    moveTask(
       taskId,
-      updates: {
-        status: targetStatus,
-      },
-    });
+      sourceStatus,
+      targetStatus,
+      targetIndex === -1 ? targetTasks.length : targetIndex,
+    );
+
+    // Update the task's actual status
+    if (sourceStatus !== targetStatus) {
+      updateTask.mutate({
+        taskId,
+        updates: {
+          status: targetStatus,
+        },
+      });
+    }
+
+    setActiveTaskId(null);
   }
 
-  setActiveTaskId(null);
-}
+  function handleDragStart(event: any) {
+    setActiveTaskId(Number(event.active.id));
+  }
+
+  function handleDragCancel() {
+    setActiveTaskId(null);
+  }
 
   return (
     <div className="flex flex-col gap-8 p-4 md:p-8">
       {/* Page Header */}
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Sprint Board</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+            Sprint Board
+          </h1>
           <p className="mt-1 text-sm font-medium text-slate-500">
             Drag and drop tasks to manage your team's workflow.
           </p>
         </div>
-        
+
         <button
           type="button"
           onClick={() => setIsAddTaskOpen(true)}
@@ -141,9 +162,9 @@ export default function BoardPage() {
       {/* Kanban Board Area */}
       <DndContext
         sensors={sensors}
-        // onDragStart={handleDragStart}
+        onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        // onDragCancel={handleDragCancel}
+        onDragCancel={handleDragCancel}
       >
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
           {columns.map((column) => {
@@ -156,7 +177,7 @@ export default function BoardPage() {
                 {/* Column Header Label */}
                 <div className="flex items-center gap-2 px-1">
                   <div className={`h-2 w-2 rounded-full ${column.color}`} />
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-600">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-600 whitespace-nowrap">
                     {column.title}
                   </h3>
                   <span className="ml-2 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500">
@@ -176,12 +197,15 @@ export default function BoardPage() {
         </div>
 
         {/* Improved Drag Overlay Appearance */}
-        <DragOverlay adjustScale={true}>
+        <DragOverlay adjustScale={false}>
           {activeTaskId !== null
             ? (() => {
-                const activeTask = tasks.find((task) => task.id === activeTaskId);
+                const activeTask = tasks.find(
+                  (task) => task.id === activeTaskId,
+                );
+
                 return activeTask ? (
-                  <div className="rotate-3 scale-105 cursor-grabbing opacity-90 shadow-2xl">
+                  <div className="w-full max-w-[320px] rotate-3 cursor-grabbing opacity-90 shadow-2xl">
                     <TaskCard task={activeTask} />
                   </div>
                 ) : null;
@@ -196,7 +220,7 @@ export default function BoardPage() {
           <div className="flex items-center gap-3 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-2xl">
             <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-400" />
             Active Selection: Task #{selectedTaskId}
-            <button 
+            <button
               onClick={() => setSelectedTaskId(null)}
               className="ml-2 border-l border-slate-700 pl-3 text-slate-400 hover:text-white"
             >

@@ -1,6 +1,6 @@
-# SprintDesk — Sprint Management Dashboard
+# SprintFlow — Sprint Management Dashboard
 
-SprintDesk is a frontend-only sprint management dashboard built with React, TypeScript, and Vite. It demonstrates authentication, task management, state management, drag-and-drop, analytics, and notifications.
+SprintFlow is a frontend-only sprint management dashboard built with React, TypeScript, and Vite. It demonstrates authentication, task management, state management, drag-and-drop, analytics, and notifications.
 
 ## Features
 

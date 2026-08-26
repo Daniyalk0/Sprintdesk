@@ -10,3 +10,5 @@ export type BoardColumn = {
   title: string;
   taskIds: number[];
 };
+
+// export type TaskPriority = "low" | "medium" | "high";
