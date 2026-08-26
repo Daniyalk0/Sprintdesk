@@ -56,7 +56,7 @@ export default function LoginPage() {
         {/* Logo Section */}
         <div className="mb-10 text-center">
           <h1 className="text-4xl font-black tracking-tighter text-slate-900">
-            SPRINT<span className="text-indigo-600">DESK</span>
+            SPRINT<span className="text-indigo-600">FLOW</span>
           </h1>
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.3em] text-slate-400">
             Management Portal
